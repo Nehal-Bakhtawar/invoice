@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /invoices/{invoiceId} {
+      // Allow reading only if the user owns the document
+      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
+      
+      // Allow creation if the user sets themselves as the owner
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      
+      // Allow updates/deletes only if the user owns the existing document
+      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    }
+  }
+}
